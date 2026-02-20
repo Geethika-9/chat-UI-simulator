@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat UI Simulator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 400px;
+            height: 600px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #4e73df;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f8f9fc;
+        }
+
+        .message {
+            margin: 10px 0;
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 75%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timestamp {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .typing {
+            background: #e2e6ea;
+            padding: 10px 15px;
+            border-radius: 20px;
+            width: 60px;
+            margin: 10px 0;
+        }
+
+        .typing span {
+            height: 8px;
+            width: 8px;
+            background: #999;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .user {
+            background: #4e73df;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .bot {
+            background: #e2e6ea;
+            color: black;
+            align-self: flex-start;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        .chat-input button {
+            margin-left: 10px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #1cc88a;
+            color: white;
+            cursor: pointer;
+        }
+
+        .chat-input button:hover {
+            background: #17a673;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">Chat Simulator</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Type a message..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById("chatBox");
+    const input = document.getElementById("messageInput");
+
+    function sendMessage() {
+        const message = input.value.trim();
+        if (message === "") return;
+
+        addMessage(message, "user");
+        input.value = "";
+
+        showTyping();
+        setTimeout(() => {
+            hideTyping();
+            botReply(message);
+        }, 1500);
+    }
+
+    function addMessage(text, sender) {
+        const msg = document.createElement("div");
+        msg.classList.add("message", sender);
+        msg.innerText = text;
+        
+        const time = document.createElement("div");
+        time.classList.add("timestamp");
+        time.innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        msg.appendChild(time);
+        
+        chatBox.appendChild(msg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showTyping() {
+        const typing = document.createElement("div");
+        typing.classList.add("typing");
+        typing.id = "typingIndicator";
+        typing.innerHTML = "<span></span><span></span><span></span>";
+        chatBox.appendChild(typing);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function hideTyping() {
+        const typing = document.getElementById("typingIndicator");
+        if (typing) typing.remove();
+    }
+
+    function botReply(userMessage) {
+        const msg = userMessage.toLowerCase();
+        let reply = "I am just a demo bot 🤖";
+
+        if (msg.includes("hello") || msg.includes("hi"))
+            reply = "Hello! How can I help you?";
+        else if (msg.includes("how are you"))
+            reply = "I'm doing great! Thanks for asking 😊";
+        else if (msg.includes("bye"))
+            reply = "Goodbye! Have a nice day 👋";
+        else if (msg.includes("time"))
+            reply = "Current time is " + new Date().toLocaleTimeString();
+        else if (msg.includes("date"))
+            reply = "Today is " + new Date().toLocaleDateString();
+        else if (msg.includes("help"))
+            reply = "Try asking: hello, how are you, time, date, or bye!";
+
+        addMessage(reply, "bot");
+    }
+
+    input.addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>
